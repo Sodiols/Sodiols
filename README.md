@@ -2,18 +2,45 @@
 
 ## Contribution activity
 
-<img src="./assets/heatmap.svg" alt="Sodiol Sayem — contribution activity" width="100%" />
+<img src="./assets/heatmap.svg" alt="Sodiol Sayem — contribution activity for the last year" width="100%" />
 
 ## Population
 
 <img src="./assets/stats.svg" alt="Sodiol Sayem — stats" width="100%" />
 
-## Landmarks
+## Featured projects
 
-<img src="./assets/projects.svg" alt="Sodiol Sayem — projects" width="100%" />
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/Sodiols/chess"><img src="./assets/project-1.svg" width="100%" alt="Gambit — chess project card" /></a>
+      <a href="https://chess-sigma-sandy.vercel.app">Play the live site ↗</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/Sodiols/Uno"><img src="./assets/project-2.svg" width="100%" alt="We Play UNO — project card" /></a>
+      <a href="https://weplayuno.vercel.app">Play the live site ↗</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/Sodiols/sodiol-sayem"><img src="./assets/project-3.svg" width="100%" alt="sodiol-sayem — project card" /></a>
+      <a href="https://sodiol-sayem-puce.vercel.app">Open the live site ↗</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/Sodiols/epicelites"><img src="./assets/project-4.svg" width="100%" alt="Epic Elites — project card" /></a>
+      <a href="https://epicelites.vercel.app">Open the live site ↗</a>
+    </td>
+  </tr>
+</table>
 
-## Visit
+## Website
 
-<a href="https://github.com/Sodiols"><img src="https://img.shields.io/badge/GitHub-Sodiols-0b1220?style=for-the-badge&logo=github&logoColor=22d3ee&labelColor=0b1220" alt="GitHub" height="34" /></a> <a href="https://sodiol-sayem.vercel.app"><img src="https://img.shields.io/badge/Website-sodiol--sayem.vercel.app-0b1220?style=for-the-badge&logo=vercel&logoColor=22d3ee&labelColor=0b1220" alt="Website" height="34" /></a>
+<a href="https://sodiol-sayem.vercel.app"><img src="./assets/website.png" width="100%" alt="Screenshot of my website, sodiol-sayem.vercel.app" /></a>
 
-[GitHub](https://github.com/Sodiols) · [Website](https://sodiol-sayem.vercel.app) · [X](https://x.com/sodiol_sayem)
+## Links
+
+<p align="center">
+  <a href="https://github.com/Sodiols"><img src="./assets/visit-github.svg" alt="Open my GitHub profile — github.com/Sodiols" height="88" /></a>
+  &nbsp;
+  <a href="https://sodiol-sayem.vercel.app"><img src="./assets/visit-website.svg" alt="Open my website — sodiol-sayem.vercel.app" height="88" /></a>
+</p>

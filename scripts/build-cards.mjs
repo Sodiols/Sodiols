@@ -27,6 +27,14 @@ const esc = (s = "") =>
 
 const clip = (s, n) => (!s ? "" : s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
+// Cut at a word, so a line never ends in the middle of a word.
+const clipWords = (s, n) => {
+  if (!s || s.length <= n) return s || "";
+  const cut = s.slice(0, n - 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > n * 0.5 ? cut.slice(0, space) : cut).trimEnd() + "…";
+};
+
 const HEADERS = {
   Accept: "application/vnd.github+json",
   "User-Agent": "profile-cards",
@@ -118,11 +126,21 @@ ${inner}
 </svg>`;
 }
 
+// One line that says where I am and how to reach me.
+function contactLine(user) {
+  const bits = [];
+  if (user.location) bits.push(user.location.charAt(0).toUpperCase() + user.location.slice(1));
+  if (user.twitter_username) bits.push(`x.com/${user.twitter_username}`);
+  if (user.blog) bits.push(user.blog.replace(/^https?:\/\//, ""));
+  if (user.email) bits.push(user.email);
+  return esc(bits.join(" · "));
+}
+
 function heroCard(user, avatar, totals) {
   const w = 900;
   const h = 268;
-  const bio = clip(user.bio, 66) || "Developer";
-  const pills = ["JavaScript", "TypeScript", "React", "Node.js", "Next.js"];
+  const bio = clipWords(user.bio, 66) || "Developer";
+  const pills = totals.languages.slice(0, 5).map((l) => l.name);
 
   let pillX = 232;
   const pillsSvg = pills
@@ -155,16 +173,21 @@ function heroCard(user, avatar, totals) {
     <text x="232" y="100" font-size="34" font-weight="700" fill="url(#nameGrad)" class="rise" style="animation-delay:.1s">${esc(user.name || user.login)}</text>
 ${pillsSvg}
     <text x="232" y="176" font-size="14" fill="${C.dim}" class="fade" style="animation-delay:.5s">${esc(bio)}</text>
-    <text x="232" y="202" font-size="13" fill="${C.dim}" class="fade" style="animation-delay:.6s">GitHub @${esc(user.login)}${user.location ? " · " + esc(user.location) : ""}${user.blog ? " · " + esc(user.blog.replace(/^https?:\/\//, "")) : ""}</text>
+    <text x="232" y="202" font-size="13" fill="${C.dim}" class="fade" style="animation-delay:.6s">${contactLine(user)}</text>
     <rect x="232" y="218" width="260" height="2" fill="url(#rule)" class="fade" style="animation-delay:.7s"/>
     <text x="232" y="246" font-size="12" fill="${C.neon}" class="fade" style="animation-delay:.8s">${totals.contributions} contributions · ${user.public_repos} repos · ${totals.stars} stars</text>`;
 
   return frame(w, h, inner);
 }
 
-const LEVEL = ["#12323a", "#0d4f58", "#1090a2", "#22d3ee", "#7af1ff"];
+const LEVEL = ["#0e262d", "#0d4f58", "#1090a2", "#22d3ee", "#7af1ff"];
 
-function heatmapCard(weeks, total) {
+const levelOf = (n) => (n <= 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4);
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// counts: Map of "YYYY-MM-DD" -> number of contributions.
+function heatmapCard(counts) {
   const w = 900;
   const h = 268;
   const cell = 12;
@@ -172,38 +195,43 @@ function heatmapCard(weeks, total) {
   const step = cell + gap;
   const x0 = 66;
   const y0 = 100;
+  const cols = 53;
+  const day = 86400000;
 
-  const show = weeks.slice(-53);
+  // Grid: 53 full weeks (Sun..Sat). It starts on the Sunday of the oldest week
+  // and stops at today, so each day sits in its own weekday row.
+  const now = new Date();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const start = new Date(today);
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay() - 7 * (cols - 1));
+
   let cells = "";
   let monthLabels = "";
-  let lastMonth = -1;
+  let lastLabelX = -99;
+  let total = 0;
 
-  show.forEach((week, ci) => {
-    week.days.forEach((d, ri) => {
-      const lvl = d.level;
-      const delay = (0.15 + ci * 0.012).toFixed(2);
-      cells += `    <rect x="${(x0 + ci * step).toFixed(1)}" y="${y0 + ri * step}" width="${cell}" height="${cell}" rx="2.5" fill="${LEVEL[lvl]}" class="fade" style="animation-delay:${delay}s"/>`;
-      if (ri === 4 && d.date) {
-        cells += `\n`;
-      }
-    });
+  for (let i = 0; i < cols * 7; i++) {
+    const d = new Date(start.getTime() + i * day);
+    if (d.getTime() > today) break;
+    const col = Math.floor(i / 7);
+    const row = i % 7;
+    const n = counts.get(d.toISOString().slice(0, 10)) || 0;
+    total += n;
+    const x = (x0 + col * step).toFixed(1);
+    const delay = (0.15 + col * 0.012).toFixed(2);
+    cells += `    <rect x="${x}" y="${y0 + row * step}" width="${cell}" height="${cell}" rx="2.5" fill="${LEVEL[levelOf(n)]}" class="fade" style="animation-delay:${delay}s"/>\n`;
 
-    const first = week.days.find((d) => d.date);
-    if (first) {
-      const m = Number(first.date.slice(5, 7));
-      if (m !== lastMonth && ci < show.length - 1) {
-        lastMonth = m;
-        const label = new Date(`${first.date.slice(0, 7)}-01T00:00:00Z`).toLocaleString("en-US", {
-          month: "short",
-          timeZone: "UTC",
-        });
-        monthLabels += `    <text x="${(x0 + ci * step).toFixed(1)}" y="${y0 - 14}" font-size="10" fill="${C.dim}" class="fade" style="animation-delay:${(0.1 + ci * 0.012).toFixed(2)}s">${label}</text>`;
+    // Month name above the first Sunday that falls inside a new month.
+    if (row === 0 && col > 0 && col < cols - 1 && d.getUTCDate() <= 7) {
+      const lx = x0 + col * step;
+      if (lx - lastLabelX >= 34) {
+        lastLabelX = lx;
+        monthLabels += `    <text x="${lx.toFixed(1)}" y="${y0 - 14}" font-size="10" fill="${C.dim}" class="fade" style="animation-delay:${delay}s">${MONTHS[d.getUTCMonth()]}</text>\n`;
       }
     }
-  });
+  }
 
-  const days = ["Mon", "Wed", "Fri"];
-  const dayLabels = days
+  const dayLabels = ["Mon", "Wed", "Fri"]
     .map((d, i) => `    <text x="30" y="${y0 + (1 + i * 2) * step + 10}" font-size="10" fill="${C.dim}" class="fade">${d}</text>`)
     .join("\n");
 
@@ -211,16 +239,47 @@ function heatmapCard(weeks, total) {
     .map((c, i) => `    <rect x="${w - 152 + i * 17}" y="${h - 38}" width="12" height="12" rx="2.5" fill="${c}"/>`)
     .join("\n");
 
+  const fmt = (ms) => {
+    const d = new Date(ms);
+    return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  };
+  const range = `${fmt(start.getTime())} – ${fmt(today)}`;
+
   const inner = `    <text x="32" y="44" font-size="12" letter-spacing="4" fill="${C.dim}" class="fade">CONTRIBUTION ACTIVITY</text>
     <text x="${w - 32}" y="44" text-anchor="end" font-size="20" font-weight="700" fill="${C.neon}" class="rise" style="animation-delay:.2s">${total}</text>
-    <text x="${w - 32}" y="62" text-anchor="end" font-size="11" fill="${C.dim}" class="fade" style="animation-delay:.3s">contributions in the last year</text>
+    <text x="${w - 32}" y="62" text-anchor="end" font-size="11" fill="${C.dim}" class="fade" style="animation-delay:.3s">contributions · ${range}</text>
     <rect x="32" y="56" width="${w - 64}" height="1" fill="url(#rule)" class="fade"/>
 ${dayLabels}
-${monthLabels}
-${cells}
-    <text x="${w - 198}" y="${h - 28}" font-size="10" fill="${C.dim}" class="fade">Less</text>
+${monthLabels}${cells}    <text x="${w - 198}" y="${h - 28}" font-size="10" fill="${C.dim}" class="fade">Less</text>
 ${legend}
     <text x="${w - 32}" y="${h - 28}" text-anchor="end" font-size="10" fill="${C.dim}" class="fade">More</text>`;
+
+  return { svg: frame(w, h, inner), total };
+}
+
+const GITHUB_MARK =
+  "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z";
+
+// Big, clear link button. The README wraps this image in an <a> tag.
+function visitCard(kind) {
+  const w = 432;
+  const h = 88;
+  const isGit = kind === "github";
+  const title = isGit ? "GitHub profile" : "My website";
+  const sub = isGit ? "github.com/Sodiols" : "sodiol-sayem.vercel.app";
+  const hint = isGit ? "Code, repos and stars" : "Projects and contact";
+  const icon = isGit
+    ? `    <g transform="translate(36.8 34.8) scale(1.15)" fill="${C.neon}"><path d="${GITHUB_MARK}"/></g>`
+    : `    <g transform="translate(36 34.5) scale(0.82)" fill="${C.neon}"><path d="M12 2 23 21H1Z"/></g>`;
+
+  const inner = `    <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="16" fill="#0d2830" stroke="#1a4f57"/>
+    <rect x="2" y="2" width="${w - 4}" height="3" rx="1.5" fill="url(#rule)" class="fade"/>
+    <circle cx="46" cy="44" r="21" fill="#0f3b44" stroke="#1f6b74" class="pop" style="animation-delay:.1s"/>
+${icon}
+    <text x="80" y="41" font-size="17" font-weight="700" fill="${C.cyan}" class="slide" style="animation-delay:.15s">${esc(title)}</text>
+    <text x="80" y="62" font-size="12" fill="${C.text}" opacity="0.9" class="fade" style="animation-delay:.3s">${esc(sub)}</text>
+    <text x="80" y="78" font-size="10" fill="${C.dim}" class="fade" style="animation-delay:.4s">${esc(hint)}</text>
+    <text x="${w - 22}" y="52" text-anchor="end" font-size="22" fill="${C.neon}" class="slide" style="animation-delay:.45s">→</text>`;
 
   return frame(w, h, inner);
 }
@@ -283,43 +342,56 @@ ${labels}`;
   return frame(w, h, inner);
 }
 
-function projectsCard(repos) {
-  const w = 900;
-  const h = 344;
-  const picked = [...repos]
+// Short notes for repos that have no description on GitHub yet.
+const PROJECT_NOTES = {
+  chess: "Chess with matchmaking, private rooms and computer play.",
+  Uno: "Real-time UNO with private rooms, quick play and bots.",
+  "sodiol-sayem": "Source of my personal website.",
+  epicelites: "Official site for Epic Elites, a Free Fire esports team.",
+  "minute-tracker": "Desktop app that tracks work sessions, with a Windows installer.",
+  turfOS: "Booking and operations app for sports facilities.",
+};
+
+function pickProjects(repos) {
+  return [...repos]
     .filter((r) => r.name.toLowerCase() !== USER.toLowerCase() && !r.fork)
     .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at))
     .slice(0, 4);
+}
 
-  const cardW = 414;
-  const cardH = 112;
-  const gapX = 24;
-  const gapY = 18;
-  const startX = 32;
-  const startY = 80;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function agoText(iso) {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (days <= 0) return "Updated today";
+  if (days === 1) return "Updated yesterday";
+  if (days < 30) return `Updated ${days} days ago`;
+  if (days < 365) return `Updated ${Math.floor(days / 30)} months ago`;
+  return `Updated ${Math.floor(days / 365)} years ago`;
+}
 
-  const tiles = picked
-    .map((r, i) => {
-      const x = startX + (i % 2) * (cardW + gapX);
-      const y = startY + Math.floor(i / 2) * (cardH + gapY);
-      const d = new Date(r.pushed_at);
-      const desc = clip(r.description, 48) || `Updated ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-      const meta = [r.language || "Code", `★ ${r.stargazers_count}`, `⑂ ${r.forks_count}`].join("   ");
-      return `    <g class="slide" style="animation-delay:${(0.15 + i * 0.12).toFixed(2)}s">
-      <rect x="${x}" y="${y}" width="${cardW}" height="${cardH}" rx="12" fill="#0d2830" stroke="#1a4f57"/>
-      <rect x="${x}" y="${y}" width="3" height="${cardH}" rx="1.5" fill="${C.neon}" opacity="0.85"/>
-      <text x="${x + 20}" y="${y + 34}" font-size="18" font-weight="700" fill="${C.neon}">${esc(r.name)}</text>
-      <text x="${x + 20}" y="${y + 60}" font-size="12" fill="${C.dim}">${esc(desc)}</text>
-      <text x="${x + 20}" y="${y + 88}" font-size="11" fill="${C.text}" opacity="0.8">${esc(meta)}</text>
-    </g>`;
-    })
-    .join("\n");
+// Readable names for the repos, taken from their own README titles.
+const PROJECT_TITLES = {
+  chess: "Gambit",
+  Uno: "We Play UNO",
+  epicelites: "Epic Elites",
+};
 
-  const inner = `    <text x="32" y="44" font-size="12" letter-spacing="4" fill="${C.dim}" class="fade">LANDMARKS</text>
-    <text x="${w - 32}" y="44" text-anchor="end" font-size="11" fill="${C.dim}" class="fade" style="animation-delay:.2s">${picked.length} featured projects</text>
-    <rect x="32" y="56" width="${w - 64}" height="1" fill="url(#rule)" class="fade"/>
-${tiles}`;
+// One project card. The README wraps each one in a link to its repo.
+function projectTile(repo) {
+  const w = 432;
+  const h = 126;
+  const title = PROJECT_TITLES[repo.name] || repo.name;
+  const desc = clipWords(repo.description || PROJECT_NOTES[repo.name] || "Open the repo to see the code.", 60);
+  const lang = repo.language || "Code";
+  const color = LANG_COLORS[lang] || LANG_COLORS.Other;
+
+  const inner = `    <rect x="20" y="18" width="4" height="${h - 42}" rx="2" fill="${C.neon}" opacity="0.9" class="fade"/>
+    <text x="36" y="42" font-size="18" font-weight="700" fill="${C.cyan}" class="slide" style="animation-delay:.1s">${esc(title)}</text>
+    <text x="36" y="66" font-size="12" fill="${C.dim}" class="fade" style="animation-delay:.2s">${esc(desc)}</text>
+    <circle cx="40" cy="88" r="4" fill="${color}"/>
+    <text x="52" y="92" font-size="11" fill="${C.text}" opacity="0.85" class="fade" style="animation-delay:.3s">${esc(lang)}</text>
+    <text x="${w - 22}" y="92" text-anchor="end" font-size="11" fill="${C.dim}" class="fade" style="animation-delay:.35s">★ ${repo.stargazers_count}   ⑂ ${repo.forks_count}</text>
+    <text x="36" y="114" font-size="10" fill="${C.dim}" class="fade" style="animation-delay:.4s">${esc(agoText(repo.pushed_at))}</text>
+    <text x="${w - 22}" y="114" text-anchor="end" font-size="10" fill="${C.neon}" class="fade" style="animation-delay:.45s">Open project →</text>`;
 
   return frame(w, h, inner);
 }
@@ -371,47 +443,22 @@ async function contributions() {
   const cal = data?.user?.contributionsCollection?.contributionCalendar;
   if (!cal) return null;
 
-  return {
-    total: cal.totalContributions,
-    weeks: cal.weeks.map((w) => ({
-      days: w.contributionDays.map((d) => ({
-        date: d.date,
-        level:
-          d.contributionCount === 0
-            ? 0
-            : d.contributionCount < 3
-              ? 1
-              : d.contributionCount < 6
-                ? 2
-                : d.contributionCount < 10
-                  ? 3
-                  : 4,
-      })),
-    })),
-  };
+  const counts = new Map();
+  for (const w of cal.weeks) {
+    for (const d of w.contributionDays) counts.set(d.date, d.contributionCount);
+  }
+  return counts;
 }
 
 async function fallbackHeatmap() {
   const res = await fetch(`https://ghchart.rshah.org/22d3ee/${USER}`);
-  if (!res.ok) return { total: 0, weeks: [] };
+  if (!res.ok) return null;
   const text = await res.text();
-  const cells = [...text.matchAll(/data-score="(\d+)" data-date="([\d-]+)"/g)].map((m) => ({
-    score: Number(m[1]),
-    date: m[2],
-  }));
-  const weeksMap = new Map();
-  for (const c of cells) {
-    const d = new Date(`${c.date}T00:00:00Z`);
-    const sunday = new Date(d);
-    sunday.setUTCDate(d.getUTCDate() - d.getUTCDay());
-    const key = sunday.toISOString().slice(0, 10);
-    if (!weeksMap.has(key)) weeksMap.set(key, []);
-    weeksMap.get(key).push({ date: c.date, level: c.score });
+  const counts = new Map();
+  for (const m of text.matchAll(/data-score="(\d+)" data-date="([\d-]+)"/g)) {
+    counts.set(m[2], Number(m[1]));
   }
-  const weeks = [...weeksMap.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([, days]) => ({ days: days.sort((a, b) => (a.date < b.date ? -1 : 1)) }));
-  return { total: cells.reduce((a, c) => a + c.score, 0), weeks };
+  return counts.size ? counts : null;
 }
 
 const user = await rest(`/users/${USER}`);
@@ -429,7 +476,7 @@ for (const r of repos) if (r.language) langCount[r.language] = (langCount[r.lang
 const langTotal = Object.values(langCount).reduce((a, b) => a + b, 0) || 1;
 totals.languages = Object.entries(langCount)
   .sort((a, b) => b[1] - a[1])
-  .slice(0, 4)
+  .slice(0, 6)
   .map(([name, count]) => ({
     name,
     width: count,
@@ -442,19 +489,23 @@ if (!avatarRes.ok) throw new Error(`avatar -> ${avatarRes.status}`);
 const avatarBuf = Buffer.from(await avatarRes.arrayBuffer());
 const avatar = `image/${avatarRes.headers.get("content-type").split("/")[1]};base64,${avatarBuf.toString("base64")}`;
 
-let heat = await contributions();
-if (!heat) heat = await fallbackHeatmap();
-totals.contributions = heat.total;
+const counts = (await contributions()) || (await fallbackHeatmap());
+const heat = counts ? heatmapCard(counts) : null;
+if (heat) totals.contributions = heat.total;
 
-const usedFallback = !heat.weeks.length;
 await mkdir(OUT, { recursive: true });
 await writeFile(`${OUT}/hero.svg`, heroCard(user, avatar, totals));
 await writeFile(`${OUT}/stats.svg`, statsCard(user, repos, totals));
-await writeFile(`${OUT}/projects.svg`, projectsCard(repos));
-if (!usedFallback) {
-  await writeFile(`${OUT}/heatmap.svg`, heatmapCard(heat.weeks, heat.total));
+const picked = pickProjects(repos);
+for (let i = 0; i < picked.length; i++) {
+  await writeFile(`${OUT}/project-${i + 1}.svg`, projectTile(picked[i]));
+}
+await writeFile(`${OUT}/visit-github.svg`, visitCard("github"));
+await writeFile(`${OUT}/visit-website.svg`, visitCard("website"));
+if (heat) {
+  await writeFile(`${OUT}/heatmap.svg`, heat.svg);
 } else {
-  console.warn("No contribution calendar data: kept the old heatmap.svg");
+  console.warn("No contribution data: kept the old heatmap.svg");
 }
 
 console.log(
