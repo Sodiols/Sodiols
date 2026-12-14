@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="170" viewBox="0 0 900 170" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1620"/>
+      <stop offset="1" stop-color="#0c2b31"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#0ea5b7" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#0ea5b7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="round">
+      <rect x="0.75" y="0.75" width="898.5" height="168.5" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect x="0" y="0" width="900" height="170" fill="url(#bg)"/>
+    <rect x="0" y="0" width="900" height="170" fill="url(#glow)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="898.5" height="168.5" rx="18" fill="none" stroke="#1d5a62" stroke-width="1.5"/>
+  <g font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" fill="#e8fbfd">
+    <text x="32" y="42" font-size="13" letter-spacing="3" fill="#8fb3bb">POPULATION</text>
+    <rect x="32" y="52" width="836" height="1" fill="url(#rule)"/>
+    <rect x="32" y="72" width="156" height="74" rx="12" fill="#0d2830" stroke="#1a4f57"/>
+    <text x="110" y="108" text-anchor="middle" font-size="24" font-weight="700" fill="#22d3ee">37</text>
+    <text x="110" y="130" text-anchor="middle" font-size="11" fill="#8fb3bb">Repositories</text>
+    <rect x="205" y="72" width="156" height="74" rx="12" fill="#0d2830" stroke="#1a4f57"/>
+    <text x="283" y="108" text-anchor="middle" font-size="24" font-weight="700" fill="#22d3ee">0</text>
+    <text x="283" y="130" text-anchor="middle" font-size="11" fill="#8fb3bb">Stars</text>
+    <rect x="378" y="72" width="156" height="74" rx="12" fill="#0d2830" stroke="#1a4f57"/>
+    <text x="456" y="108" text-anchor="middle" font-size="24" font-weight="700" fill="#22d3ee">0</text>
+    <text x="456" y="130" text-anchor="middle" font-size="11" fill="#8fb3bb">Forks</text>
+    <rect x="551" y="72" width="156" height="74" rx="12" fill="#0d2830" stroke="#1a4f57"/>
+    <text x="629" y="108" text-anchor="middle" font-size="24" font-weight="700" fill="#22d3ee">0</text>
+    <text x="629" y="130" text-anchor="middle" font-size="11" fill="#8fb3bb">Followers</text>
+    <rect x="724" y="72" width="156" height="74" rx="12" fill="#0d2830" stroke="#1a4f57"/>
+    <text x="802" y="108" text-anchor="middle" font-size="16" font-weight="700" fill="#22d3ee">TypeScript</text>
+    <text x="802" y="130" text-anchor="middle" font-size="11" fill="#8fb3bb">Top language</text>
+  </g>
+</svg>
