@@ -14,7 +14,7 @@
   <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/Sodiols/chess"><img src="./assets/project-1.svg" width="100%" alt="Gambit — chess project card" /></a>
-      <a href="https://chess-sigma-sandy.vercel.app">Play the live site ↗</a>
+      <a href="https://chessgame-gambit.vercel.app">Play the live site ↗</a>
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/Sodiols/Uno"><img src="./assets/project-2.svg" width="100%" alt="We Play UNO — project card" /></a>
