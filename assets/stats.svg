@@ -65,7 +65,7 @@
     </g>
     <g class="pop" style="animation-delay:0.25s">
       <rect x="205" y="74" width="156" height="74" rx="12" fill="#0d2830" stroke="#1a4f57"/>
-      <text x="283" y="110" text-anchor="middle" font-size="24" font-weight="700" fill="#22d3ee">60</text>
+      <text x="283" y="110" text-anchor="middle" font-size="24" font-weight="700" fill="#22d3ee">155</text>
       <text x="283" y="132" text-anchor="middle" font-size="11" fill="#8fb3bb">Contributions</text>
     </g>
     <g class="pop" style="animation-delay:0.35s">
