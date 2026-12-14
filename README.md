@@ -14,10 +14,6 @@
 
 ## Visit
 
-**Website:** [sodiol-sayem.vercel.app](https://sodiol-sayem.vercel.app)
-
-<img src="https://gitskins.com/api/section/social?username=Sodiols&theme=neon&style=aura" alt="Sodiol Sayem — links" width="100%" />
+<a href="https://github.com/Sodiols"><img src="https://img.shields.io/badge/GitHub-Sodiols-0b1220?style=for-the-badge&logo=github&logoColor=22d3ee&labelColor=0b1220" alt="GitHub" height="34" /></a> <a href="https://sodiol-sayem.vercel.app"><img src="https://img.shields.io/badge/Website-sodiol--sayem.vercel.app-0b1220?style=for-the-badge&logo=vercel&logoColor=22d3ee&labelColor=0b1220" alt="Website" height="34" /></a>
 
 [GitHub](https://github.com/Sodiols) · [Website](https://sodiol-sayem.vercel.app) · [X](https://x.com/sodiol_sayem)
-
-<sub>Sodiol Sayem · Contribution city generated with [GitSkins](https://www.gitskins.com/readme-generator)</sub>
