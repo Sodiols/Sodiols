@@ -58,7 +58,7 @@
   <g font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif" fill="#ecfeff">
     <text x="32" y="44" font-size="12" letter-spacing="4" fill="#8fb3bb" class="fade">CONTRIBUTION ACTIVITY</text>
     <text x="868" y="44" text-anchor="end" font-size="20" font-weight="700" fill="#22d3ee" class="rise" style="animation-delay:.2s">157</text>
-    <text x="868" y="62" text-anchor="end" font-size="11" fill="#8fb3bb" class="fade" style="animation-delay:.3s">contributions · 14 Dec 2025 – 14 Dec 2026</text>
+    <text x="868" y="62" text-anchor="end" font-size="11" fill="#8fb3bb" class="fade" style="animation-delay:.3s">contributions · 14 Dec 2025 – 15 Dec 2026</text>
     <rect x="32" y="56" width="836" height="1" fill="url(#rule)" class="fade"/>
     <text x="30" y="124.6" font-size="10" fill="#8fb3bb" class="fade">Mon</text>
     <text x="30" y="153.8" font-size="10" fill="#8fb3bb" class="fade">Wed</text>
@@ -441,6 +441,7 @@
     <rect x="810.6" y="187.6" width="12" height="12" rx="2.5" fill="#1090a2" class="fade" style="animation-delay:0.76s"/>
     <rect x="825.2" y="100" width="12" height="12" rx="2.5" fill="#22d3ee" class="fade" style="animation-delay:0.77s"/>
     <rect x="825.2" y="114.6" width="12" height="12" rx="2.5" fill="#7af1ff" class="fade" style="animation-delay:0.77s"/>
+    <rect x="825.2" y="129.2" width="12" height="12" rx="2.5" fill="#0e262d" class="fade" style="animation-delay:0.77s"/>
     <text x="702" y="240" font-size="10" fill="#8fb3bb" class="fade">Less</text>
     <rect x="748" y="230" width="12" height="12" rx="2.5" fill="#0d4f58"/>
     <rect x="765" y="230" width="12" height="12" rx="2.5" fill="#1090a2"/>
